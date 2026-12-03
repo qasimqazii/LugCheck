@@ -29,14 +29,13 @@ LugCheck prompts for all inputs interactively in SI units (`kN`, `mm`, `MPa`). P
 
 All structural checks use a single consistent ASME BTH-1-2017 allowable stress design basis (`Fy/Nd`, `1.25Fy/Nd`, `Fy/(Nd*sqrt(3))`, and `0.60Exx/(1.20Nd)`). Following DNV-ST-N001, the lug design load is `F_lug = T * DAF * SKL * gamma_c`, whereas the shackle selection load is `F_shackle = T * SKL` (per DNV 16.5.2.5). The shackle's WLL already includes the manufacturer's safety factor against breaking. So `DAF` and `gamma_c` are applied to the structure being designed (lug) only.
 
-* **ASME BTH-1-2017 (8 checks):** Pin-hole tension (`3-45`), single-plane fracture (`3-49`), double-plane shear (`3-50`), bearing (`3-53`), weld-line shear (`3-28`), combined axial and biaxial bending (`3-35`, using strong-axis allowable stress from `3-20`/`3-22`/`3-24`), von Mises stress (`3-37`), and combined fillet weld group stress (`3-55`).
+* **ASME BTH-1-2017 (8 checks):** Pin-hole tension (`3-45`), single-plane fracture (`3-49`), double-plane shear (`3-50`/`3-51`, with the curved-edge shear-plane loss Z′ from Commentary Eq. `C-2`), bearing (`3-53`), weld-line shear (`3-28`), combined axial and biaxial bending (`3-35`, using strong-axis allowable stress from `3-20`/`3-22`/`3-24`), von Mises stress (`3-37`), and combined fillet weld group stress (`3-55`).
 * **AISC 360-16:** Minimum fillet weld leg size per Table `J2.4` based on the thinner part joined (`tb`).
 * **DNV-ST-N001 (6 rules):** Edge radius `G1` (`16.9.5.1`), total thickness vs. shackle jaw `G2` (`16.9.5.3`), cheek plate thickness `G3` (`16.9.5.4`), pin-hole clearance `G4` (`16.9.5.2`, reported as `WARNING` if outside `pin + max(2 mm, 3%)` to `pin + 6 mm`), out-of-plane pin fit `G5` (`P.2.4.2`), and shackle jaw fit `G6`.
 
-
 ## Files and design choices
 
-* **`project.py` (~530 lines, 14 functions):** Contains `main()` plus 13 top-level functions (`get_number`, `design_loads`, `get_axis`, `resolve_force`, `select_shackle`, `pin_plate_check`, `strong_axis_allowable`, `weld_line_moments`, `plate_check`, `weld_check`, `weld_leg_needed`, `dnv_checks`, and `print_report`), along with two module-level tables: `SHACKLES` and `CHECKS`.
+* **`project.py` (~532 lines, 14 functions):** Contains `main()` plus 13 top-level functions (`get_number`, `design_loads`, `get_axis`, `resolve_force`, `select_shackle`, `pin_plate_check`, `strong_axis_allowable`, `weld_line_moments`, `plate_check`, `weld_check`, `weld_leg_needed`, `dnv_checks`, and `print_report`), along with two module-level tables: `SHACKLES` and `CHECKS`.
 * **`test_project.py`:** Contains 9 `pytest` test functions (`test_design_loads`, `test_resolve_force`, `test_select_shackle`, `test_pin_plate_check`, `test_strong_axis_allowable`, `test_plate_check`, `test_weld_check`, `test_weld_leg_needed`, and `test_dnv_checks`) verified against independently calculated reference values.
 * **`requirements.txt`:** Lists the two external dependencies, `tabulate` and `pytest`.
 
@@ -52,12 +51,14 @@ Key design choices include:
 LugCheck evaluates one lifting lug at a time and assumes the lug plate and weld line align with the global `X`, `Y`, `Z` axes, the pin hole is centred over the weld length `L`, and bearing is Service Class 0. `Y` must be the vertical axis (the STAAD default). The lateral load is fixed at 3%. Cheek-plate fillet welds and the supporting beam flange or web are not checked. This tool is intended for preliminary engineering checks and does not replace a stamped lifting design approval.
 
 ## How I built it
+
 1. I developed an Excel-based tool myself to design the lifting lugs. This served as the basis of my Python code.
-2. I planned how to convert that Excel-tool to a Python project. I took an AI assistant (Claude)'s help to finalize the project's scope and organize the functions in my code.
-3. I wrote all of the project.py and test_project.py.
-4. I validated the engineering edge-cases through the expected test values form my initial excel-sheet. I also took AI assistant's help to develop these edge-cases.
-5. I ran the code on CS50 codespace and used CS50 Duck where i got stuck.
-6. After the code passed all the tests, i wrote the README file, made LugCheck's video and posted on youtube. The link is in the header.
+2. I planned how to convert that Excel tool to a Python project. I took an AI assistant (Claude)'s help to finalise the project's scope and organise the functions in my code.
+3. I wrote all of the `project.py` and `test_project.py`.
+4. I validated the engineering edge cases through the expected test values from my initial Excel sheet. I also took AI assistant's help to develop these edge cases.
+5. I ran the code on CS50 codespace and used CS50 Duck where I got stuck.
+6. After the code passed all the tests, I wrote the README file, made LugCheck's video and posted it on YouTube. The link is in the header.
+7. I verified the pin-plate checks for Lug A with a 2D finite-element model in Abaqus (three meshes, 388–870 nodes). This led me to add the curved-edge shear-plane loss Z′ (BTH Commentary Eq. C-2) to the double-plane shear check. I took AI assistant (Claude) help to plan the FE model and this change. The technical note will be added to the repo.
 
 ## References
 
@@ -66,3 +67,10 @@ LugCheck evaluates one lifting lug at a time and assumes the lug plate and weld 
 * DNV-ST-N001: *Marine Operations and Marine Warranty*
 * Crosby Group G-2130 Bolt-Type Anchor Shackle Catalogue
 * `tabulate` and `pytest` Python libraries
+
+## Changelog
+
+| Version | Date | Change |
+| --- | --- | --- |
+| v1.1 | Dec 2026 | Added BTH-1-2017 Commentary Eq. C-2 (Z′, curved-edge shear-plane loss) to the double-plane shear check `3-50`, after finite-element verification. `3-50` ratios rise by 4–9%; no pass/fail result changes. The video demo shows v1.0 output. |
+| v1.0 | Nov 2026 | CS50P final project release. |
