@@ -58,7 +58,7 @@ LugCheck evaluates one lifting lug at a time and assumes the lug plate and weld 
 4. I validated the engineering edge cases through the expected test values from my initial Excel sheet. I also took AI assistant's help to develop these edge cases.
 5. I ran the code on CS50 codespace and used CS50 Duck where I got stuck.
 6. After the code passed all the tests, I wrote the README file, made LugCheck's video and posted it on YouTube. The link is in the header.
-7. I verified the pin-plate checks for Lug A with a 2D finite-element model in Abaqus (three meshes, 388–870 nodes). This led me to add the curved-edge shear-plane loss Z′ (BTH Commentary Eq. C-2) to the double-plane shear check. I took AI assistant (Claude) help to plan the FE model and this change. The full report is here: Verification_of_LugCheck.pdf.
+7. I verified the pin-plate checks for Lug A with a 2D finite-element model in Abaqus (three meshes, 388–870 nodes). This led me to add the curved-edge shear-plane loss Z′ (BTH Commentary Eq. C-2) to the double-plane shear check. I took AI assistant (Claude) help to plan the FE model and this change. The full report is here: [Verification_of_LugCheck.pdf](Verification_of_LugCheck.pdf).
 
 ## Verification
 
